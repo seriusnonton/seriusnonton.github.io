@@ -198,6 +198,114 @@
     };
   }
 
+  /* ---------- HOROR (Danur dsb): bulan pucat, kabut, rumah tua jendela kedip, lima anak nongol, sosok rambut panjang melayang ---------- */
+  function horor() {
+    const PUCAT = "190,214,205", MERAH = "178,44,44", LILIN = "255,170,80";
+    const kabut = Array.from({ length: 12 }, (_, i) => ({ x: acak(-.1, 1.1), y: acak(.6, 1), r: acak(.28, .5), v: acak(.006, .018) * (i % 2 ? 1 : -1), a: acak(.05, .1) }));
+    const abu = Array.from({ length: 36 }, () => ({ x: acak(0, 1), y: acak(0, 1), v: acak(.0002, .0006), r: acak(.6, 1.6), f: acak(0, 6), m: Math.random() < .25 }));
+    const jendela = Array.from({ length: 6 }, () => ({ nyala: Math.random() < .6, t: acak(.5, 5), a: 0 }));
+    // lima anak: tinggi, rambut/topi (0 pendek, 1 topi, 2 poni), jeda munculnya beda dikit
+    const anak = [[.92, 0], [1.06, 1], [.74, 2], [1.12, 0], [.98, 1]].map(([s, m], i) => ({ s, m, i }));
+    let sosok = null, tunggu = .6, fase = 1;
+
+    function rumah(cx, dasar, s, dt) {
+      const R = (a, b, w, h) => x.fillRect(cx + a * s, dasar + b * s, w * s, h * s);
+      const poli = (...p) => { x.beginPath(); p.forEach(([a, b], i) => x[i ? "lineTo" : "moveTo"](cx + a * s, dasar + b * s)); x.fill(); };
+      x.fillStyle = rgba(GELAP, .92);
+      R(-120, -92, 240, 100);                                                 // badan
+      poli([-142, -90], [-92, -150], [92, -150], [142, -90]);                 // atap limas
+      R(-34, -150, 68, 26); poli([-44, -148], [0, -188], [44, -148]);        // loteng depan
+      R(62, -178, 14, 40);                                                    // cerobong
+      R(-138, -4, 276, 14);                                                   // teras
+      [[-88, -66], [-50, -66], [28, -66], [66, -66], [-9, -158], [-9, -44]].forEach(([a, b], i) => {
+        const j = jendela[i], pintu = i === 5, w = pintu ? 20 : i === 4 ? 18 : 22, h = pintu ? 40 : i === 4 ? 20 : 32;
+        j.t -= dt;
+        if (j.t <= 0) { j.nyala = !j.nyala; j.t = j.nyala ? acak(2, 7) : acak(.08, 2.5); }
+        j.a += ((j.nyala ? 1 : .08) - j.a) * Math.min(1, dt * 14);
+        cahaya(cx + (a + w / 2) * s, dasar + (b + h / 2) * s, 34 * s, LILIN, .2 * j.a);
+        x.fillStyle = rgba(LILIN, .1 + .6 * j.a); R(a, b, w, h);
+        x.fillStyle = rgba(GELAP, .9);
+        if (!pintu) { R(a + w / 2 - 1, b, 2, h); R(a, b + h / 2 - 1, w, 2); }
+      });
+    }
+
+    function gambarAnak(px, dasar, s, m, a, nengok) {
+      x.save(); x.translate(px, dasar); x.scale(s, s);
+      x.fillStyle = rgba("3,9,10", .95 * a);
+      x.beginPath(); x.moveTo(-9, -44); x.lineTo(9, -44); x.lineTo(13, -16); x.lineTo(-13, -16); x.fill();   // baju
+      x.fillRect(-8, -18, 6, 20); x.fillRect(2, -18, 6, 20);                                              // kaki
+      x.fillRect(-14, -42, 5, 24); x.fillRect(9, -42, 5, 24);                                             // tangan
+      x.rotate(nengok);
+      x.beginPath(); x.arc(0, -54, 11, 0, Math.PI * 2); x.fill();
+      if (m === 1) { x.fillRect(-14, -62, 28, 4); x.beginPath(); x.arc(0, -61, 10, Math.PI, 0); x.fill(); }
+      if (m === 2) { x.beginPath(); x.arc(0, -56, 13, Math.PI * .95, Math.PI * .05); x.fill(); }
+      x.fillStyle = rgba(PUCAT, .9 * a);
+      x.beginPath(); x.arc(-4, -54, 1.5, 0, Math.PI * 2); x.arc(4, -54, 1.5, 0, Math.PI * 2); x.fill();
+      x.restore();
+    }
+
+    function gambarSosok(px, py, s, kanan, a, t) {
+      x.save(); x.translate(px, py); x.scale(kanan ? s : -s, s); x.rotate(.1);
+      cahaya(0, 10, 95, PUCAT, .13 * a);
+      const o = i => Math.sin(t * 2.2 + i) * 6;
+      x.fillStyle = rgba(PUCAT, .42 * a);                                     // gaun panjang sobek di bawah
+      x.beginPath(); x.moveTo(-9, -24); x.quadraticCurveTo(-20, 20, -44 + o(0), 84);
+      x.lineTo(-30 + o(1), 74); x.lineTo(-22 + o(2), 94); x.lineTo(-10 + o(3), 76); x.lineTo(2 + o(4), 90); x.lineTo(10, 66);
+      x.quadraticCurveTo(14, 16, 9, -24); x.fill();
+      x.strokeStyle = rgba(PUCAT, .42 * a); x.lineWidth = 5; x.lineCap = "round"; // tangan ngejulur
+      x.beginPath(); x.moveTo(7, -16); x.quadraticCurveTo(24, -8, 38, -12 + o(1) * .5); x.stroke();
+      x.fillStyle = rgba(PUCAT, .6 * a); x.beginPath(); x.ellipse(1, -36, 8, 10, 0, 0, Math.PI * 2); x.fill();
+      x.fillStyle = rgba("3,9,10", .92 * a);                                  // rambut panjang nutup setengah muka
+      x.beginPath(); x.moveTo(6, -46); x.quadraticCurveTo(-6, -54, -12, -40);
+      x.quadraticCurveTo(-18, -8, -30 + o(2), 26); x.lineTo(-18 + o(3) * .6, 18); x.lineTo(-12 + o(4) * .5, 30);
+      x.quadraticCurveTo(-4, 0, 0, -30); x.quadraticCurveTo(0, -42, 6, -46); x.fill();
+      x.beginPath(); x.arc(5, -36, 1.5, 0, Math.PI * 2); x.fill();
+      x.restore();
+    }
+
+    return (dt, t) => {
+      const lebar = W > 900, s = Math.max(.95, Math.min(1.7, W / 560)), dasar = H - 34;
+      const bx = W * .82, by = H * .13, br = Math.max(34, Math.min(W, H) * .08);
+      x.fillStyle = rgba("2,8,10", .34); x.fillRect(0, 0, W, H);              // malam lebih pekat
+      cahaya(bx, by, br * 3.6, PUCAT, .16);
+      x.fillStyle = rgba(PUCAT, W > 900 ? .26 : .15); x.beginPath(); x.arc(bx, by, br, 0, Math.PI * 2); x.fill();
+      x.fillStyle = rgba(GELAP, .14); x.beginPath(); x.arc(bx - br * .3, by - br * .2, br * .22, 0, Math.PI * 2); x.arc(bx + br * .3, by + br * .32, br * .15, 0, Math.PI * 2); x.fill();
+
+      for (const p of abu) {
+        p.y -= p.v * dt * 60; p.x += Math.sin(t * .8 + p.f) * .0003;
+        if (p.y < -.02) { p.y = 1.02; p.x = acak(0, 1); }
+        x.fillStyle = rgba(p.m ? MERAH : PUCAT, .2 + .3 * Math.abs(Math.sin(t + p.f)));
+        x.beginPath(); x.arc(p.x * W, p.y * H, p.r, 0, Math.PI * 2); x.fill();
+      }
+
+      if (!sosok) {
+        tunggu -= dt;
+        if (tunggu <= 0) sosok = { t: 0, dur: acak(9, 13), kanan: Math.random() < .5, y: H * acak(.14, .34) };
+      } else {
+        sosok.t += dt;
+        const u = sosok.t / sosok.dur, px = sosok.kanan ? -70 + u * (W + 140) : W + 70 - u * (W + 140);
+        const samar = .55 + .45 * Math.sin(t * 1.9) * Math.sin(t * .7 + 1);  // muncul-ilang
+        gambarSosok(px, sosok.y + Math.sin(t * 1.1) * 14, s * .85, sosok.kanan, Math.max(.12, samar), t);
+        if (u >= 1) { sosok = null; tunggu = acak(4, 8); }
+      }
+
+      rumah(lebar ? W * .18 : W * .5, dasar - 6, lebar ? Math.min(1.7, W / 1000) : Math.max(1.05, W / 430), dt);  // layar lebar: di samping kolom tombol
+      x.fillStyle = rgba("3,10,12", .96);                                     // tanah
+      x.beginPath(); x.moveTo(0, H); for (let px = 0; px <= W + 10; px += 10) x.lineTo(px, dasar - Math.sin(px / 90) * 5 - Math.sin(px / 31) * 2); x.lineTo(W, H); x.fill();
+
+      fase = (fase + dt) % 16;                                                // lima anak: muncul satu-satu, diem, ilang bareng
+      for (const n of anak) {
+        const a = Math.max(0, Math.min(1, (fase - 1.5 - n.i * .7) / .9)) * Math.max(0, Math.min(1, (14 - fase) / .5));
+        if (a > 0) gambarAnak((lebar ? W * .82 : W / 2) + (n.i - 2) * Math.min(62, W * .15), dasar + 8, s * n.s, n.m, a, Math.sin(t * .6 + n.i * 1.7) * .09);
+      }
+
+      for (const k of kabut) {
+        k.x += k.v * dt; if (k.x > 1.3) k.x = -.3; if (k.x < -.3) k.x = 1.3;
+        cahaya(k.x * W, k.y * H, k.r * Math.max(320, Math.min(W, H)), PUCAT, k.a);
+      }
+    };
+  }
+
   /* ---------- BIOSKOP (default): sorot proyektor, debu melayang, popcorn jatuh ---------- */
   function bioskop() {
     const debu = Array.from({ length: 70 }, () => ({ x: acak(0, 1), y: acak(0, 1), vx: acak(-.0003, .0003), vy: acak(-.0003, .0003), r: acak(.5, 1.6) }));
@@ -223,7 +331,7 @@
     };
   }
 
-  const gambar = ({ sihir, energi, gurun, bioskop }[tema] || bioskop)();
+  const gambar = ({ sihir, energi, gurun, horor, bioskop }[tema] || bioskop)();
   ukur(); addEventListener("resize", ukur);
   let lalu = performance.now() / 1000, t = 0;
   function frame(now) {
